@@ -3,7 +3,6 @@ const { name } = require("./spoon.json");
 const { applySettings, createLog, every } = require("./lib/vendor/hs2-kit.js");
 const { createMenubar, STATUS } = require("./lib/menubar.js");
 const { createPicker } = require("./lib/picker.js");
-const { idleSeconds } = require("./lib/activity.js");
 const { createGroup } = require("./lib/presence.js");
 const { createScanner } = require("./lib/scanner.js");
 const { createWarning } = require("./lib/warning.js");
@@ -186,7 +185,7 @@ const RangeLock = {
         log: log.debug,
         onAway: (reason) => {
           log.info(`Away: ${reason}`);
-          if (group) retryLock(group);
+          if (group) lockUnlessActive(group);
         },
         onReturn: (reason) => {
           holding = false;
@@ -269,40 +268,28 @@ function cancelIdleWait() {
 }
 
 /** @param {ProximityGroup} current */
-async function lockUnlessActive(current) {
+function lockUnlessActive(current) {
   idleWait = null;
   const required = RangeLock.lockIdle;
   if (required > 0) {
-    let idle = Infinity;
-    try {
-      idle = await idleSeconds();
-    } catch (error) {
-      log.error(`cannot read idle time, locking anyway: ${error}`);
-    }
-    if (!ticker || group !== current || current.status() !== "away") return;
-    if (idle < required) {
+    const idle = hs.hostinfo.idleTime();
+    if (idle === null) {
+      log.error("cannot read idle time, locking anyway");
+    } else if (idle < required) {
       const message = `Away but active (${Math.round(idle)}s ago): holding the lock`;
       if (holding) log.debug(message);
       else log.info(message);
       holding = true;
       idleWait = hs.timer.doAfter(Math.max(1, Math.ceil(required - idle)), () =>
-        retryLock(current),
+        lockUnlessActive(current),
       );
       return;
-    }
-    if (idle !== Infinity) {
+    } else {
       log.info(`Idle ${Math.round(idle)}s (${required}s needed): locking`);
     }
   }
   holding = false;
   warning.begin();
-}
-
-/** @param {ProximityGroup} current */
-function retryLock(current) {
-  lockUnlessActive(current).catch((error) =>
-    log.error(`locking failed: ${error}`),
-  );
 }
 
 const scanner = createScanner(
