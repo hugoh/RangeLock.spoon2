@@ -554,13 +554,9 @@ test("falls back to the open padlock when the searching icon is missing", (t) =>
   assert.equal(s.bar().icon.name, "NSLockUnlockedTemplate");
 });
 
-const idleFor = (seconds) => () => ({
-  stdout: `    | |   "HIDIdleTime" = ${Math.round(seconds * 1e9)}\n`,
-});
-
 test("does not lock while there was activity within lockIdle seconds", async (t) => {
   const s = setup(t, { lockWarning: 0, lockIdle: 30 });
-  s.ctl.respondToTasks(idleFor(5));
+  s.ctl.idleTime = 5;
   s.spoon.start();
   await s.goAway();
   await s.hear(5, -95);
@@ -574,26 +570,25 @@ test("does not lock while there was activity within lockIdle seconds", async (t)
 
 test("locks once the activity is older than lockIdle", async (t) => {
   const s = setup(t, { lockWarning: 0, lockIdle: 30 });
-  s.ctl.respondToTasks(idleFor(5));
+  s.ctl.idleTime = 5;
   s.spoon.start();
   await s.goAway();
-  s.ctl.respondToTasks(idleFor(31));
+  s.ctl.idleTime = 31;
   await s.hear(30, -95);
   assert.equal(s.ctl.locks, 1);
 });
 
 test("ignores activity when lockIdle is 0", async (t) => {
   const s = setup(t, { lockWarning: 0 });
-  s.ctl.respondToTasks(idleFor(0));
+  s.ctl.idleTime = 0;
   s.spoon.start();
   await s.goAway();
   assert.equal(s.ctl.locks, 1);
-  assert.equal(s.ctl.tasks.length, 0);
 });
 
 test("locks when the idle time cannot be read", async (t) => {
   const s = setup(t, { lockWarning: 0, lockIdle: 30 });
-  s.ctl.respondToTasks(() => ({ stdout: "nothing useful" }));
+  s.ctl.idleTime = null;
   s.spoon.start();
   await s.goAway();
   await s.ctl.advance(1);
@@ -602,13 +597,13 @@ test("locks when the idle time cannot be read", async (t) => {
 
 test("says once that activity holds the lock, then when idleness frees it", async (t) => {
   const s = setup(t, { lockWarning: 0, lockIdle: 30 });
-  s.ctl.respondToTasks(idleFor(5));
+  s.ctl.idleTime = 5;
   s.spoon.start();
   await s.goAway();
   await s.hear(40, -95);
   const holding = (l) => /holding the lock/.test(l);
   assert.equal(s.logged("info").filter(holding).length, 1);
-  s.ctl.respondToTasks(idleFor(31));
+  s.ctl.idleTime = 31;
   await s.hear(30, -95);
   assert.equal(s.ctl.locks, 1);
   const info = s.logged("info");
@@ -624,13 +619,19 @@ test("logs that the screen was locked", async (t) => {
 
 test("waits out the rest of lockIdle with one more read, and does not rearm", async (t) => {
   const s = setup(t, { lockWarning: 0, lockIdle: 20 });
-  s.ctl.respondToTasks(idleFor(13));
+  s.ctl.idleTime = 13;
   s.spoon.start();
   await s.goAway();
-  const reads = () => s.ctl.tasks.length;
+  let count = 0;
+  const { idleTime } = s.hs.hostinfo;
+  s.hs.hostinfo.idleTime = () => {
+    count++;
+    return idleTime();
+  };
+  const reads = () => count;
   const before = reads();
   assert.equal(s.bar().icon.name, "NSLockLockedTemplate");
-  s.ctl.respondToTasks(idleFor(20));
+  s.ctl.idleTime = 20;
   await s.hear(6, -95);
   assert.equal(reads(), before);
   await s.hear(1, -95);
@@ -640,34 +641,34 @@ test("waits out the rest of lockIdle with one more read, and does not rearm", as
 
 test("keeps waiting if there was activity during the wait", async (t) => {
   const s = setup(t, { lockWarning: 0, lockIdle: 20 });
-  s.ctl.respondToTasks(idleFor(13));
+  s.ctl.idleTime = 13;
   s.spoon.start();
   await s.goAway();
-  s.ctl.respondToTasks(idleFor(2));
+  s.ctl.idleTime = 2;
   await s.hear(7, -95);
   assert.equal(s.ctl.locks, 0);
-  s.ctl.respondToTasks(idleFor(20));
+  s.ctl.idleTime = 20;
   await s.hear(18, -95);
   assert.equal(s.ctl.locks, 1);
 });
 
 test("does not lock after the device returns during the wait", async (t) => {
   const s = setup(t, { lockWarning: 0, lockIdle: 30 });
-  s.ctl.respondToTasks(idleFor(5));
+  s.ctl.idleTime = 5;
   s.spoon.start();
   await s.goAway();
-  s.ctl.respondToTasks(idleFor(31));
+  s.ctl.idleTime = 31;
   await s.hear(40, -45);
   assert.equal(s.ctl.locks, 0);
 });
 
 test("stop() cancels the wait for idleness", async (t) => {
   const s = setup(t, { lockWarning: 0, lockIdle: 30 });
-  s.ctl.respondToTasks(idleFor(5));
+  s.ctl.idleTime = 5;
   s.spoon.start();
   await s.goAway();
   s.spoon.stop();
-  s.ctl.respondToTasks(idleFor(31));
+  s.ctl.idleTime = 31;
   await s.ctl.advance(40);
   assert.equal(s.ctl.locks, 0);
 });
