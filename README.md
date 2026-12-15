@@ -11,18 +11,18 @@ Download `RangeLock.spoon2.zip` from the
 ## Configure
 
 ```js
-hs.spoons
-  .load("RangeLock")
-  .configure({ lockWarning: 5 })
-  .start()
-  .bindHotkeys({ toggle: [["ctrl", "alt", "cmd"], "l"] });
+hs.spoons.use("RangeLock", {
+  config: { lockWarning: 5 },
+  hotkeys: "default", // toggle on ctrl+alt+cmd+L
+  start: true,
+});
 ```
 
 It locks the Mac when your Bluetooth LE devices (phone, watch) go out of range, and never unlocks. With no
 `devices` set and none chosen, `start()` opens a chooser of the devices nearby; **Add or remove devices…** in the
 padlock menu opens it again. Chosen devices are remembered, by identifiers that are stable on one Mac only, and tracked in addition to `devices`;
 a device in `devices` can only be removed by editing the config.
-See the [API reference](https://rangelock-spoon2.larve.net/) for every setting.
+See the [API reference](https://rangelock-spoon2.larve.net/api/) for every setting.
 
 ## Tracking an iPhone
 
@@ -33,7 +33,7 @@ changes every few minutes. It is missing from the chooser, a name in `devices` n
 1. Sign in to the same Apple ID on the Mac and the iPhone.
 2. Pair the iPhone with the Mac over Bluetooth, and keep it unlocked while you do.
 3. Add it in the padlock menu (**Add or remove devices…**), or put its name in `devices`:
-   `.configure({ devices: ["Your iPhone"] })`. The name must match exactly, including the curly apostrophe in
+   `config: { devices: ["Your iPhone"] }`. The name must match exactly, including the curly apostrophe in
    `Alice’s iPhone`; a straight `'` does not match. A fragment such as `"iPhone"` also works.
 
 It was tested this way with Hammerspoon 2 on macOS, where the paired phone appeared by name. A locked, idle phone

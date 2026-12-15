@@ -32,7 +32,7 @@ function setup(t, { devices = ["Phone"], lockIdle = 0, ...settings } = {}) {
 
   const spoon = loadSpoon(path.join(__dirname, ".."), hs);
   t.after(() => spoon.stop());
-  spoon.configure({ devices, lockIdle, ...settings });
+  Object.assign(spoon, { devices, lockIdle, ...settings });
 
   const phone = (rssi, extra = {}) =>
     ctl.discover({ identifier: "AAAA-1", name: "Phone", rssi, ...extra });
@@ -408,12 +408,14 @@ test("setRunning() does nothing when already so, and toggle is bindable", (t) =>
   assert.equal(s.ctl.alerts.at(-1), "RangeLock on");
 });
 
-test("configure() rejects unknown settings", (t) => {
-  const { spoon } = setup(t);
-  assert.throws(
-    () => spoon.configure({ scannerLog: true }),
-    /unknown setting 'scannerLog'/,
+test("default hotkeys name only actions that exist, and bind", (t) => {
+  const { spoon, ctl } = setup(t);
+  assert.deepEqual(
+    Object.keys(spoon.defaultHotkeys).filter((a) => !(a in spoon.bindings)),
+    [],
   );
+  spoon.bindHotkeys(spoon.defaultHotkeys);
+  assert.equal(ctl.hotkeys.length, Object.keys(spoon.defaultHotkeys).length);
 });
 
 test("with no devices, picks some first and then starts", async (t) => {
