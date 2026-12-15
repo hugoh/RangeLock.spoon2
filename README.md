@@ -22,7 +22,7 @@ It locks the Mac when your Bluetooth LE devices (phone, watch) go out of range, 
 `devices` set and none chosen, `start()` opens a chooser of the devices nearby; **Add or remove devices…** in the
 padlock menu opens it again. Chosen devices are remembered, by identifiers that are stable on one Mac only, and tracked in addition to `devices`;
 a device in `devices` can only be removed by editing the config.
-See the [API reference](https://rangelock-spoon2.larve.net/) for every setting.
+See the [API reference](https://rangelock-spoon2.larve.net/api/) for every setting.
 
 ## Tracking an iPhone
 
