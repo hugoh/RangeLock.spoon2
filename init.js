@@ -1,6 +1,6 @@
 // @ts-check
 const { name } = require("./spoon.json");
-const { applySettings, createLog, every } = require("./lib/vendor/hs2-kit.js");
+const { createLog, every } = require("./lib/vendor/hs2-kit.js");
 const { createMenubar, STATUS } = require("./lib/menubar.js");
 const { createPicker } = require("./lib/picker.js");
 const { createGroup } = require("./lib/presence.js");
@@ -8,19 +8,6 @@ const { createScanner } = require("./lib/scanner.js");
 const { createWarning } = require("./lib/warning.js");
 
 const SAVED = `${name}.devices`;
-const SETTINGS = [
-  "devices",
-  "lockThreshold",
-  "lockDelay",
-  "missTimeout",
-  "strongMissTimeout",
-  "lockWhen",
-  "lockIdle",
-  "lockWarning",
-  "scanPause",
-  "showMenubar",
-  "verbose",
-];
 /** A gap this long between one-second ticks means the Mac slept. */
 const SUSPEND_GAP = 10;
 /** The wake event and the gap seen by the ticker report the same sleep. */
@@ -109,12 +96,9 @@ const RangeLock = {
     cancelLock: () => void RangeLock.cancelLock(),
   },
 
-  /**
-   * Sets any of the properties above.
-   * @param {object} options
-   */
-  configure(options) {
-    return applySettings(RangeLock, SETTINGS, options, name);
+  /** The hotkeys that `hotkeys: "default"` binds. */
+  defaultHotkeys: {
+    toggle: [["ctrl", "alt", "cmd"], "l"],
   },
 
   /**

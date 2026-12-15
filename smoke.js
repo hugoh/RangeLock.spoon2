@@ -15,5 +15,5 @@ if (!patched) {
   );
 }
 const spoon = hs.spoons.load("RangeLock", { path: __dirname });
-spoon.configure({ verbose: true, lockWarning: patched ? 3 : 30 }).start();
+Object.assign(spoon, { verbose: true, lockWarning: patched ? 3 : 30 }).start();
 console.log("RangeLock started; hs.reload() removes it");
