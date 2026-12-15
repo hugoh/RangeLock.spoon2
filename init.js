@@ -113,7 +113,10 @@ const RangeLock = {
     hs.distributednotifications.on(SCREEN_UNLOCKED, onScreenUnlocked);
   },
 
-  /** The devices tracked: those in `devices`, then those chosen with the picker. */
+  /**
+   * The devices tracked: those in `devices`, then those chosen with the picker.
+   * @returns {{ needle: string, label: string }[]} the text each is matched by, and its name
+   */
   deviceList() {
     /** @type {TrackedDevices} */
     const list = RangeLock.devices.map((needle) => ({
