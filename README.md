@@ -4,11 +4,31 @@ A [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2) Spoon. Lock the M
 
 ## Install
 
-Download `RangeLock.spoon2.zip` from the
-[latest release](https://github.com/hugoh/RangeLock.spoon2/releases/latest), unzip it, and double-click
-`RangeLock.spoon2`.
+Add this to your Hammerspoon 2 config:
+
+```js
+hs.spoons.use("RangeLock", {
+  source:
+    "https://github.com/hugoh/RangeLock.spoon2/releases/latest/download/RangeLock.spoon2.zip",
+  start: true,
+});
+```
+
+The first time it runs, it downloads and installs the Spoon in the background, with a notification when it is ready.
+After that it loads the installed copy.
+
+- **Update**: run `hs.spoons.update("RangeLock")` in the console, then reload your config.
+- **Pin a version**: use a [release](https://github.com/hugoh/RangeLock.spoon2/releases)'s own zip URL as `source`, and
+  its SHA-256, shown on the release page, as `sha256`.
+- **Install by hand**: download `RangeLock.spoon2.zip` from the
+  [latest release](https://github.com/hugoh/RangeLock.spoon2/releases/latest), unzip it, and double-click
+  `RangeLock.spoon2`. `source` is then not needed, but `hs.spoons.update()` can't update it.
+
+Use the release zip, not `source: "hugoh/RangeLock.spoon2"`: the repository is not a ready-to-run Spoon.
 
 ## Configure
+
+The examples below leave out `source`: add their options to the `hs.spoons.use()` call above rather than calling it twice.
 
 ```js
 hs.spoons.use("RangeLock", {
@@ -75,11 +95,12 @@ that stops delivering is restarted, and everything starts over after sleep. Scan
 locked, since there is nothing left to lock, and starts over once it is unlocked. A device never heard since locking was
 turned on does not lock; it is only locked on once it has been heard.
 
-To turn it off at home, use a [MacWatcher](https://github.com/hugoh/MacWatcher.spoon2) Wi-Fi hook:
+To turn it off at home, use a [MacWatcher](https://github.com/hugoh/MacWatcher.spoon2) Wi-Fi hook, in the `fn` of
+MacWatcher's `hs.spoons.use()`:
 
 ```js
 macWatcher.onWifiChange((ssid) =>
-  rangeLock.setRunning(ssid !== "HomeSSID"),
+  hs.spoons.RangeLock?.setRunning(ssid !== "HomeSSID"),
 );
 ```
 
