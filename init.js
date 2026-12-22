@@ -72,7 +72,10 @@ const RangeLock = {
   missTimeout: 60,
   /** The same, for a device last heard at or above `lockThreshold`. */
   strongMissTimeout: 180,
-  /** "any" locks when one device is away; "all" only when every one is. */
+  /**
+   * "any" locks when one device is away; "all" only when every one is, leaving out
+   * those never heard since locking was turned on.
+   */
   lockWhen: "any",
   /** Seconds without keyboard or mouse activity required before locking; 0 ignores activity. */
   lockIdle: 20,
@@ -321,7 +324,14 @@ const menubar = createMenubar(() => {
 
 const picker = createPicker({
   tracked: () => RangeLock.deviceList(),
-  save: (tracked) => hs.userdefaults.set(SAVED, tracked),
+  // Those in `devices` stay out, or removing them from the config would not untrack them.
+  save: (tracked) => {
+    const configured = new Set(RangeLock.devices.map((d) => d.toLowerCase()));
+    hs.userdefaults.set(
+      SAVED,
+      tracked.filter((d) => !configured.has(d.needle.toLowerCase())),
+    );
+  },
   listen: (seconds) => scanner.listen(seconds),
   notify,
 });

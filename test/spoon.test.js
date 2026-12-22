@@ -764,3 +764,19 @@ test("scanPause is a setting, and a negative or odd value means off", (t) => {
   s.spoon.start();
   assert.equal(s.ctl.scans[0].allowDuplicates, true);
 });
+
+test("choosing a device does not save those in the devices setting", async (t) => {
+  const s = setup(t);
+  s.spoon.start();
+  s.spoon.chooseDevices();
+  s.other();
+  await s.ctl.advance(6);
+  const [picker] = s.ctl.choosers;
+  picker.choose("Speaker");
+  picker.dismiss();
+  await s.ctl.advance(1);
+  const speaker = { needle: "ZZZZ-9", label: "Speaker" };
+  assert.deepEqual(s.ctl.defaults.get(SAVED), [speaker]);
+  s.spoon.devices = [];
+  assert.deepEqual(s.spoon.deviceList(), [speaker]);
+});

@@ -225,3 +225,18 @@ test("an unrelated advertisement does not cost a scan of the devices", () => {
   const { g } = group(["Phone"]);
   assert.equal(g.feedReading(1, "id-9", "Speaker", -50), null);
 });
+
+test("with all, a device never heard does not keep the others from locking", () => {
+  const { g, events, step } = group(BOTH, { lockWhen: "all" });
+  step(0, 20, { Phone: -60 });
+  step(20, 60, { Phone: -95 });
+  assert.equal(events.away, 1);
+  assert.match(events.reason, /Watch \(never heard\)/);
+  g.feedReading(60, "id-Watch", "Watch", -60);
+  assert.equal(events.back, 1);
+  assert.equal(g.status(), "present");
+  step(61, 80, { Phone: -95, Watch: -60 });
+  assert.equal(events.away, 1);
+  step(80, 120, { Phone: -95, Watch: -95 });
+  assert.equal(events.away, 2);
+});
