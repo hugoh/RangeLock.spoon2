@@ -60,7 +60,8 @@ To see what Hammerspoon hears, run this in its console. A paired iPhone shows up
    much; see the comment there.
 3. A device is **away** when its smoothed signal stays under `lockThreshold` for `lockDelay` seconds, or when it
    is silent for `missTimeout` seconds (`strongMissTimeout` if it was last heard at or above the threshold).
-4. `lockWhen` is `"any"` (lock when one device is away) or `"all"` (only when every one is).
+4. `lockWhen` is `"any"` (lock when one device is away) or `"all"` (only when every one is, leaving out devices not heard
+   since locking was turned on).
 
 With `lockIdle` set to a number of seconds, it does not lock while you used the keyboard or mouse within that long, and locks as soon as it has been idle that long. The default is `20`; `0` ignores activity.
 
