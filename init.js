@@ -114,9 +114,7 @@ const RangeLock = {
     hs.distributednotifications.off(SCREEN_UNLOCKED, onScreenUnlocked);
     hs.distributednotifications.on(SCREEN_LOCKED, onScreenLocked);
     hs.distributednotifications.on(SCREEN_UNLOCKED, onScreenUnlocked);
-    // No notification tells of a lock from before this load. Hammerspoon 2
-    // before 2.0.0-rc.4 lacks isScreenLocked.
-    screenLocked = hs.power.isScreenLocked ?? screenLocked;
+    screenLocked = hs.power.isScreenLocked;
   },
 
   /**
