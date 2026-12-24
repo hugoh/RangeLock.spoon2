@@ -114,6 +114,7 @@ const RangeLock = {
     hs.distributednotifications.off(SCREEN_UNLOCKED, onScreenUnlocked);
     hs.distributednotifications.on(SCREEN_LOCKED, onScreenLocked);
     hs.distributednotifications.on(SCREEN_UNLOCKED, onScreenUnlocked);
+    screenLocked = hs.power.isScreenLocked;
   },
 
   /**

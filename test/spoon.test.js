@@ -186,6 +186,18 @@ test("does not scan when started with the screen locked", async (t) => {
   assert.equal(s.ctl.locks, 1);
 });
 
+test("does not scan when loaded with the screen already locked", async (t) => {
+  const s = setup(t);
+  s.ctl.screenLocked = true;
+  s.spoon.init();
+  s.spoon.start();
+  assert.equal(s.spoon.isRunning(), true);
+  await s.ctl.advance(100);
+  assert.equal(s.ctl.scans.length, 0);
+  s.ctl.notify(UNLOCKED);
+  assert.equal(s.ctl.scans.length, 1);
+});
+
 test("locking the screen ends a countdown and frees Esc", async (t) => {
   const s = setup(t);
   s.spoon.start();
