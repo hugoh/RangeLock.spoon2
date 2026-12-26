@@ -399,6 +399,7 @@ test("turning locking off and on again reuses the item, so its place holds", (t)
   assert.equal(s.bar(), undefined);
   s.spoon.start();
   assert.equal(s.bar(), item);
+  assert.equal(item.autosaveName, "RangeLock");
   assert.equal(s.ctl.menubarItems.length, 1);
 });
 
